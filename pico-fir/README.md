@@ -30,3 +30,15 @@ then repeats. The program waits for a USB serial connection before printing.
 It prints one row about every 5 ms so a terminal can keep up; this is a
 simulation of samples defined at 500 kHz, **not** real-time 500 kHz acquisition
 or USB transmission. No ADC or UART pins are used.
+
+## Live graph
+
+With the board connected, run from the repository root:
+
+```sh
+uv run --with pyserial pico-fir/graph.py /dev/ttyACM0
+```
+
+The graph shows a rolling 500 received samples of the input and filtered
+signals. Use `--window 1000` to show more samples. Close `picocom` first if it
+is using the same port.

@@ -45,14 +45,20 @@ int main(void) {
             continue;
         }
 
+        // TODO: move the data transfer to second core as to not affect demod performance
         puts("index,input,filtered");
         while (stdio_usb_connected()) {
+            // TODO: this should not be done by CPU but rather DMA + PIO and eighter ADC or some hardcoded buffer (could be realized as frames over usb for dynamic mocked data)
             const float input = signal_buffer[sample_index];
             const float output = fir_filter_process(&filter, input);
+
+            // TODO: this should be custom binary frame and run on second core
             printf("%lu,%.6f,%.6f\n", (unsigned long)sample_index,
                    (double)input, (double)output);
 
             sample_index = (sample_index + 1u) % BUFFER_SIZE;
+
+            // TODO: this should not wase cpu cycles but rather be driven via PIO + IRQ
             sleep_ms(PRINT_INTERVAL_MS);
         }
     }

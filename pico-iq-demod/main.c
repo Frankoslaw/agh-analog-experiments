@@ -6,7 +6,8 @@
 #include "pico/stdio_usb.h"
 #include "pico/stdlib.h"
 
-// Matches the mixed-I/Q case in playbooks/quadrature-modulation.ipynb.
+// Uses the mixed-I/Q case in playbooks/quadrature-modulation.ipynb with
+// different smooth tones on I and Q for easy visual separation.
 // Virtual fs = 500 kHz; carrier = fs/4 = 125 kHz.
 #define BUFFER_SIZE 4000u
 #define TAP_COUNT 41u
@@ -44,12 +45,10 @@ static fir_filter_t q_filter;
 static void make_signal(void) {
     const float two_pi = 6.2831853071795864769f;
     for (uint32_t i = 0; i < BUFFER_SIZE; ++i) {
-        // 2 kHz square I has a 250-sample period, including zero crossings.
-        const uint32_t square_phase = i % 250u;
-        i_buffer[i] = (square_phase == 0u || square_phase == 125u)
-                    ? 0.0f : (square_phase < 125u ? 0.5f : -0.5f);
-        // 5 kHz sine Q has a 100-sample period.
-        q_buffer[i] = 0.5f * sinf(two_pi * (float)(i % 100u) / 100.0f);
+        // 2 kHz sine I has a 250-sample period.
+        i_buffer[i] = 0.5f * sinf(two_pi * (float)(i % 250u) / 250.0f);
+        // 10 kHz cosine Q has a 50-sample period and lower amplitude.
+        q_buffer[i] = 0.3f * cosf(two_pi * (float)(i % 50u) / 50.0f);
         rf_buffer[i] = i_buffer[i] * carrier_cos[i % 4u]
                      - q_buffer[i] * carrier_sin[i % 4u];
     }

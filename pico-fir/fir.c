@@ -11,6 +11,8 @@ void fir_filter_init(fir_filter_t *filter, const float *coefficients,
     memset(history, 0, tap_count * sizeof(*history));
 }
 
+// TODO: provide fixed point path as rp2040 lacks fpu
+// TODO: provide function for folded variant as they are often symetrical
 float fir_filter_process(fir_filter_t *filter, float input) {
     filter->history[filter->next_slot] = input;
 

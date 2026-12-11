@@ -12,6 +12,7 @@ dependencies = [
     "numpy>=2.5.5",
     "polars>=2.2.0",
     "scipy>=1.18.1",
+    "serial>=0.0.97",
 ]
 
 [project.scripts]
